@@ -12,9 +12,18 @@
 // @grant        GM_xmlhttpRequest
 // ==/UserScript==
 //https://www.file-upload.org/2b76hmirx74p
-(function() {
-    'use strict';
 
+
+
+
+
+
+
+
+
+
+
+    
     var currentURL = checkCurrentWebsite();
         ///AutoSolver ()
 
@@ -23,6 +32,10 @@
 
 
 ///websitedata
+
+
+
+
 
     var dropgalaxypage1 = false;
     var dropgalaxypage2 = false;
@@ -105,7 +118,37 @@
 
 
 /////show adsss
+  const originalFetch = window.fetch;
 
+    window.fetch = async function (...args) {
+        const response = await originalFetch.apply(this, args);
+
+        try {
+            const url = args[0].toString();
+
+            if (url.includes("api.streamtape.com")) {
+                const clone = response.clone();
+                const json = await clone.json();
+
+                if (
+                    json.status === 200 &&
+                    json.result &&
+                    json.result.url
+                ) {
+                    console.log("Download URL:", json.result.url);
+
+                    GM_download({
+                        url: json.result.url,
+                        name: json.result.name || "video.mp4",
+                        saveAs: true
+                    });
+                }
+            }
+        } catch (e) {
+            console.error(e);
+        }
+
+        return response;
 
 
     let intervalId = setInterval(() => {
